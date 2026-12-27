@@ -33,7 +33,9 @@ file: shebang? moduleAnnotations? preprocessor* moduleVars? preprocessor* (fileC
 preproc_native   : HASH PREPROC_NATIVE;
 preproc_stack    : HASH PREPROC_STACK;
 usedLib          : (PREPROC_STRING | PREPROC_IDENTIFIER);
-use              : HASH PREPROC_USE_KEYWORD usedLib;
+// Обрабатываем лишний текст внутри use, чтобы восстановление сохранило последующие директивы.
+use              : HASH PREPROC_USE_KEYWORD usedLib (PREPROC_AS_KEYWORD useAlias)?
+                   {_input.LA(1) == EOF || _input.LT(1).getLine() > _input.LT(-1).getLine()}?;
 
 moduleAnnotations
     :
@@ -293,3 +295,6 @@ compoundStatement
     | addHandlerStatement
     | removeHandlerStatement
     ;
+
+// Отдельный узел для имени. Как и As сами могут быть псевдонимами.
+useAlias : PREPROC_IDENTIFIER | PREPROC_AS_KEYWORD;

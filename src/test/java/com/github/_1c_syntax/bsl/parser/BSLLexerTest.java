@@ -98,6 +98,16 @@ class BSLLexerTest {
   }
 
   @Test
+  void testUseAliasKeywordIsContextual() {
+    testLexer.assertThat("#Use fs aS Сервер // имя\r\nКак=As;")
+      .containsExactly(BSLLexer.HASH, BSLLexer.PREPROC_USE_KEYWORD, BSLLexer.WHITE_SPACE,
+        BSLLexer.PREPROC_IDENTIFIER, BSLLexer.WHITE_SPACE, BSLLexer.PREPROC_AS_KEYWORD,
+        BSLLexer.WHITE_SPACE, BSLLexer.PREPROC_IDENTIFIER, BSLLexer.WHITE_SPACE,
+        BSLLexer.LINE_COMMENT, BSLLexer.PREPROC_NEWLINE, BSLLexer.IDENTIFIER, BSLLexer.ASSIGN,
+        BSLLexer.IDENTIFIER, BSLLexer.SEMICOLON, BSLLexer.EOF);
+  }
+
+  @Test
   void testPreprocNativeAndStack() {
     testLexer.assertThat(BSLLexer.PREPROCESSOR_MODE, "native").containsAll(BSLLexer.PREPROC_NATIVE);
     testLexer.assertThat(BSLLexer.PREPROCESSOR_MODE, "stack").containsAll(BSLLexer.PREPROC_STACK);
@@ -594,6 +604,7 @@ class BSLLexerTest {
         || BSLLexer.PREPROC_EXCLAMATION_MARK == i
         || BSLLexer.PREPROC_STRING == i
         || BSLLexer.PREPROC_USE_KEYWORD == i
+        || BSLLexer.PREPROC_AS_KEYWORD == i
         || BSLLexer.PREPROC_LINUX == i
         || BSLLexer.PREPROC_WINDOWS == i
         || BSLLexer.PREPROC_MACOS == i

@@ -39,6 +39,38 @@ class BSLParserWithChildrenTest {
   }
 
   @Test
+  void testUseWithAndWithoutAlias() {
+    var content = testParser.assertThat("""
+      #Использовать "Кофейня1" Как Москва
+      #Use other
+      #Use "second" As Kazan
+      """);
+    var file = testParser.parser().file();
+    content.matches(file);
+
+    var imports = file.moduleAnnotations().use();
+    assertThat(imports).hasSize(3);
+    assertThat(imports.getFirst().usedLib().getText()).isEqualTo("\"Кофейня1\"");
+    assertThat(imports.getFirst().useAlias().getText()).isEqualTo("Москва");
+    assertThat(imports.get(1).useAlias()).isNull();
+    assertThat(imports.getLast().useAlias().getText()).isEqualTo("Kazan");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"#Use x As y-z", "#Use x As", "#Use x As X Y", "#Use // foo As Bar", "#Use"})
+  void testRestoreAfterInvalidImport(String directive) {
+    var content = testParser.assertThat(directive + "\n#Use other As W\nX = W.Menu.Coffee();");
+    var file = testParser.parser().file();
+    content.noMatches(file);
+
+    var imports = file.moduleAnnotations().use();
+    assertThat(imports).hasSize(2);
+    content.noMatches(imports.getFirst());
+    assertThat(imports.getLast().useAlias().getText()).isEqualTo("W");
+    assertThat(file.fileCodeBlock().codeBlock().statement()).hasSize(1);
+  }
+
+  @Test
   void testPreproc_Expression() {
     var content = testParser.assertThat("""
       #Если (Клиент Или (НЕ Клиент)) И НЕ Клиент Тогда

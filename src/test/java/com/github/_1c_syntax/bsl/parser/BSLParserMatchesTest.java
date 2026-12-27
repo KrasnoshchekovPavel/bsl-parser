@@ -113,6 +113,35 @@ class BSLParserMatchesTest {
   }
 
   @ParameterizedTest
+  @ValueSource(strings = {
+    "#Использовать \"Кофейня1\" Как Москва",
+    "#Use \"lib with spaces/net\" aS Net // comment",
+    "#USE my-lib AS Net//comment",
+    "#Использовать oint/api/grpc КаК Сервер",
+    "#Use fs As log",
+    "#Use logos As As",
+    "#Use \"x\"As A",
+    "#Use foo.bar As A",
+    "#Use\n\"libraryA\"\nX = 1;",
+    "#Use x As A\r\n#Использовать y Как Б\r\nX = Новый A.Клиент(Б.Меню.Цена());",
+    "#Use x As Other\nX = Новый Массив.Количество();",
+    "#Область Как\nКак = 1; As = Как;\n#КонецОбласти"
+  })
+  void testUseAlias(String code) {
+    testParser.assertThat(code).matches(testParser.parser().file());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {
+    "#Use x As", "#Use x As // comment\nX = 1;", "#Use x As\nName = 1;",
+    "#Use x As 42", "#Use x As Если", "#Use x As Процедура", "#Use x As a-b",
+    "#Use x As abc def", "#Use x ASomething", "#Use x Other A"
+  })
+  void testInvalidUseAlias(String code) {
+    testParser.assertThat(code).noMatches(testParser.parser().file());
+  }
+
+  @ParameterizedTest
   @ValueSource(strings =
     {
       "Если Клиент Тогда",
